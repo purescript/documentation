@@ -409,9 +409,9 @@ newtype Pair a = Pair (Tuple a a)
 derive via (Tuple a a) instance Eq a => Eq (Pair a)
 ```
 
-The via type must have the same kind as the type the instance is for, and each member of the class must be [`Coercible`](Roles.md) between the two types. Newtype constructors involved in the coercion must be in scope, as with `coerce`.
+As with `derive newtype`, the via type stands in for the last argument of the class. It must have the same kind as that argument, and each member of the class must be [`Coercible`](Roles.md) between the two types. Newtype constructors involved in the coercion must be in scope, as with `coerce`.
 
-Only the members of the class come from the via type. Superclass instances are those of the instance type itself, so in the following example `Product`'s `Monoid` instance uses its own (multiplicative) `Semigroup` instance:
+Only the members of the class come from the via type. Superclass instances are those of the instance type itself, and must exist. In the following example `Product`'s `Monoid` instance uses its own (multiplicative) `Semigroup` instance:
 
 ```purs
 newtype Product = Product Int
