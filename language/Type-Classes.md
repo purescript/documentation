@@ -339,7 +339,15 @@ The classes must be in scope, just as with standalone `derive instance` declarat
 derive instance Eq a => Eq (Box a)
 ```
 
-Attached clauses support the compiler's built-in deriving mechanisms listed above, including `Generic` and `Newtype`. They do not support `derive newtype`; use a standalone `derive newtype instance` declaration to reuse an underlying type's instance.
+Attached clauses support the compiler's built-in deriving mechanisms listed above, including `Generic` and `Newtype`, as well as [`derive newtype`](#derive-from-newtype) and [deriving via](#deriving-via):
+
+```purs
+newtype Score = Score Int
+  derive newtype (Eq, Ord, Show)
+  derive (Semigroup, Monoid) via (Additive Int)
+```
+
+Attached clauses always derive an instance for the bare type constructor, so they cannot add constraints. For a type like `Box a` that needs `Eq a => Eq (Box a)`, use a standalone declaration.
 
 ### Derive from `newtype`
 
@@ -373,6 +381,46 @@ Note that we can use either of these options to derive an `Eq` instance for a `n
 derive instance eqScore :: Eq Score
 derive newtype instance eqScore :: Eq Score
 ```
+
+### Deriving via
+
+Deriving via reuses the instance of a different type with the same runtime representation, which is useful when the instance you want is not the one of the wrapped type. For example, `Data.Monoid.Additive` gives `Int` an additive `Monoid`:
+
+```purs
+import Data.Monoid.Additive (Additive)
+import Data.Ord.Down (Down)
+
+newtype Score = Score Int
+
+derive via (Additive Int) instance Semigroup Score
+derive via (Additive Int) instance Monoid Score
+
+newtype Priority = Priority Int
+
+derive instance Eq Priority
+derive via (Down Int) instance Ord Priority
+```
+
+The via type can mention the instance's type variables, and the instance can have constraints:
+
+```purs
+newtype Pair a = Pair (Tuple a a)
+
+derive via (Tuple a a) instance Eq a => Eq (Pair a)
+```
+
+As with `derive newtype`, the via type stands in for the last argument of the class. It must have the same kind as that argument, and each member of the class must be [`Coercible`](Roles.md) between the two types. Newtype constructors involved in the coercion must be in scope, as with `coerce`.
+
+Only the members of the class come from the via type. Superclass instances are those of the instance type itself, and must exist. In the following example `Product`'s `Monoid` instance uses its own (multiplicative) `Semigroup` instance:
+
+```purs
+newtype Product = Product Int
+
+derive via (Multiplicative Int) instance Semigroup Product
+derive via (Additive Int) instance Monoid Product
+```
+
+`Generic`, `Newtype` and classes without type arguments cannot be derived via another type.
 
 ### Deriving from `Generic`
 
