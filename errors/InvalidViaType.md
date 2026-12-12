@@ -14,7 +14,7 @@ derive via (forall a. Array a) instance Eq Flag
 
 ## Cause
 
-A via type names the type whose instance should be reused, so it cannot be quantified with `forall` or constrained with `=>`.
+A via type names the type whose instance should be reused, so it cannot be quantified with `forall` or constrained with `=>`. This also applies when the `forall` comes from a type synonym.
 
 ## Fix
 
